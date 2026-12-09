@@ -31,6 +31,7 @@ namespace StudentskiViewSistem.ViewModels
             }
         }
         private Student selektovaniStudent;
+        private Student studentZaIzmenu;
 
         public Student SelektovaniStudent
         {
@@ -39,12 +40,14 @@ namespace StudentskiViewSistem.ViewModels
             {
                 selektovaniStudent = value;
                 OnPropertyChanged(nameof(SelektovaniStudent));
+                CommandManager.InvalidateRequerySuggested();
             }
         }
 
         private void DodajStudenta()
         {
             Studenti.Add(noviStudent);
+            studentZaIzmenu = null;
             NoviStudent = new Student();
         }
 
@@ -52,18 +55,46 @@ namespace StudentskiViewSistem.ViewModels
         {
             if (selektovaniStudent != null)
             {
+                if (selektovaniStudent == studentZaIzmenu)
+                {
+                    studentZaIzmenu = null;
+                    NoviStudent = new Student();
+                }
                 Studenti.Remove(selektovaniStudent);
             }
         }
 
+        private void IzmeniStudenta()
+        {
+            studentZaIzmenu = SelektovaniStudent;
+            NoviStudent = SelektovaniStudent.Kopiraj();
+            CommandManager.InvalidateRequerySuggested();
+        }
+
+        private void SacuvajIzmene()
+        {
+            int index = Studenti.IndexOf(studentZaIzmenu);
+            if (index >= 0)
+            {
+                Studenti[index] = NoviStudent;
+            }
+
+            studentZaIzmenu = null;
+            NoviStudent = new Student();
+            CommandManager.InvalidateRequerySuggested();
+        }
+
         public ICommand DodajStudentaCommand { get; }
         public ICommand ObrisiStudentaCommand { get; }
-
+        public ICommand IzmeniStudentaCommand { get; }
+        public ICommand SacuvajIzmeneCommand { get; }
 
         public StudentskiViewModel()
         {
             DodajStudentaCommand = new RelayComand(DodajStudenta);
             ObrisiStudentaCommand = new RelayComand(ObrisiStudenta, () => SelektovaniStudent != null);
+            IzmeniStudentaCommand = new RelayComand(IzmeniStudenta, () => SelektovaniStudent != null);
+            SacuvajIzmeneCommand = new RelayComand(SacuvajIzmene, () => studentZaIzmenu != null);   
         }
     }
 }

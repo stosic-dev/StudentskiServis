@@ -30,7 +30,8 @@
                 <TextBlock Text="Indeks"/>
                 <TextBox Width="100" Text="{Binding NoviStudent.Indeks, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
-            <Button Content="Dodaj" VerticalAlignment="Bottom" Command="{Binding DodajStudentaCommand}"/>
+            <Button Content="Dodaj" VerticalAlignment="Bottom" Margin="0,0,10,0" Command="{Binding DodajStudentaCommand}"/>
+            <Button Content="Sačuvaj izmene" VerticalAlignment="Bottom" Command="{Binding SacuvajIzmeneCommand}"/>
             
         </StackPanel>
         <DataGrid Grid.Row="1" ItemsSource="{Binding Studenti}" AutoGenerateColumns="False" IsReadOnly="True"
@@ -43,6 +44,9 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <Button Grid.Row="2" Content="Obrisi selektovanog" Command="{Binding ObrisiStudentaCommand}"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal">
+            <Button Content="Izmeni" Margin="0,0,10,0" Command="{Binding IzmeniStudentaCommand}"/>
+            <Button Content="Obrisi selektovanog" Command="{Binding ObrisiStudentaCommand}"/>
+        </StackPanel>
     </Grid>
 </Window>
