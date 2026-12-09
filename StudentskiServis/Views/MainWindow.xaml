@@ -6,14 +6,20 @@
         xmlns:local="clr-namespace:StudentskiServis"
         mc:Ignorable="d"
         Title="Studentski sistem" Height="450" Width="800">
-    <Grid>
+    <Grid Margin="10">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/> <!-- Red 0 -->
-            <RowDefinition Height="*"/> <!-- Red 1-->
-            <RowDefinition Height="Auto"/> <!-- Red 2 -->
+            <RowDefinition Height="Auto"/>
+            <!-- Red 0: Dodavanje studenta -->
+            <RowDefinition Height="Auto"/>
+            <!-- Red 1: Pretraga i filter po godini -->
+            <RowDefinition Height="*"/>
+            <!-- Red 2: Tabela studenata -->
+            <RowDefinition Height="Auto"/>
+            <!-- Red 3: Brisanje -->
         </Grid.RowDefinitions>
 
-        <StackPanel Margin="0, 0, 10, 0" Grid.Row="0" Orientation="Horizontal">
+        <!-- Red 0: Unos novog studenta -->
+        <StackPanel Margin="0,0,0,10" Grid.Row="0" Orientation="Horizontal">
             <StackPanel Margin="0,0,10,0">
                 <TextBlock Text="Ime"/>
                 <TextBox Width="100" Text="{Binding NoviStudent.Ime, UpdateSourceTrigger=PropertyChanged}"/>
@@ -30,11 +36,26 @@
                 <TextBlock Text="Indeks"/>
                 <TextBox Width="100" Text="{Binding NoviStudent.Indeks, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
-            <Button Content="Dodaj" VerticalAlignment="Bottom" Command="{Binding DodajStudentaCommand}"/>
-            
+            <Button Content="Dodaj" VerticalAlignment="Bottom" Padding="12,2" Command="{Binding DodajStudentaCommand}"/>
         </StackPanel>
-        <DataGrid Grid.Row="1" ItemsSource="{Binding Studenti}" AutoGenerateColumns="False" IsReadOnly="True"
-                  SelectedItem="{Binding SelektovaniStudent}">
+
+        <!-- Red 1: Pretraga + Filter po godini -->
+        <StackPanel Margin="0,0,0,10" Grid.Row="1" Orientation="Horizontal">
+            <StackPanel Margin="0,0,15,0">
+                <TextBlock Text="Pretraga (ime, prezime, indeks)"/>
+                <TextBox Width="220" Text="{Binding TekstPretrage, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Filter prema godini"/>
+                <ComboBox Width="130"
+                          ItemsSource="{Binding OpcijeGodina}"
+                          SelectedItem="{Binding IzabranaGodina, Mode=TwoWay}"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Red 2: Prikaz filtriranih studenata -->
+        <DataGrid Grid.Row="2" ItemsSource="{Binding StudentiView}" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectedItem="{Binding SelektovaniStudent}" Margin="0,0,0,10">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
                 <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*"/>
@@ -43,6 +64,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <Button Grid.Row="2" Content="Obrisi selektovanog" Command="{Binding ObrisiStudentaCommand}"/>
+        <!-- Red 3: Brisanje -->
+        <Button Grid.Row="3" Content="Obrisi selektovanog" Command="{Binding ObrisiStudentaCommand}"/>
     </Grid>
 </Window>
