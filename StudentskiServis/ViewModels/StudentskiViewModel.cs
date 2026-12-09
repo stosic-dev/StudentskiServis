@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text;
 using System.Windows.Input;
+using System.Windows;
 
 namespace StudentskiViewSistem.ViewModels
 {
@@ -21,6 +22,18 @@ namespace StudentskiViewSistem.ViewModels
         public ObservableCollection<Student> Studenti { get; set; } = new ObservableCollection<Student>();
 
         private Student noviStudent = new();
+
+        private string godinaUnos = string.Empty;
+
+        public string GodinaUnos
+        {
+            get => godinaUnos;
+            set
+            {
+                godinaUnos = value;
+                OnPropertyChanged(nameof(GodinaUnos));
+            }
+        }
         public Student NoviStudent
         {
             get { return noviStudent; }
@@ -42,11 +55,41 @@ namespace StudentskiViewSistem.ViewModels
             }
         }
 
+
         private void DodajStudenta()
         {
-            Studenti.Add(noviStudent);
+            if (string.IsNullOrWhiteSpace(NoviStudent.Ime))
+            {
+                MessageBox.Show("Ime ne sme biti prazno niti sadržati samo razmake.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(NoviStudent.Prezime))
+            {
+                MessageBox.Show("Prezime ne sme biti prazno niti sadržati samo razmake.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(NoviStudent.Indeks))
+            {
+                MessageBox.Show("Indeks ne sme biti prazan niti sadržati samo razmake.");
+                return;
+            }
+
+            if (!int.TryParse(GodinaUnos, out int godina) || godina < 1 || godina > 4)
+            {
+                MessageBox.Show("Godina mora biti ceo broj od 1 do 4.");
+                return;
+            }
+
+            NoviStudent.Godina = godina;
+
+            Studenti.Add(NoviStudent);
+
             NoviStudent = new Student();
+            GodinaUnos = string.Empty;
         }
+
 
         private void ObrisiStudenta()
         {
