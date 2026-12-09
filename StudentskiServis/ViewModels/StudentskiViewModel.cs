@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Linq;
 using System.Windows;
@@ -22,7 +23,60 @@ namespace StudentskiViewSistem.ViewModels
 
         public ObservableCollection<Student> Studenti { get; set; } = new ObservableCollection<Student>();
 
+        // Pogled (View) nad kolekcijom Studenti koji omogućava filtriranje bez menjanja originalne liste
+        public ICollectionView StudentiView { get; }
+
+        // Opcije za ComboBox za filter po godini
+        public List<string> OpcijeGodina { get; } = new List<string>
+        {
+            "Sve godine", "1", "2", "3", "4"
+        };
+
+        private string izabranaGodina = "Sve godine";
+        public string IzabranaGodina
+        {
+            get { return izabranaGodina; }
+            set
+            {
+                if (izabranaGodina != value)
+                {
+                    izabranaGodina = value;
+                    OnPropertyChanged(nameof(IzabranaGodina));
+                    // Osvežava filter; TekstPretrage ostaje netaknut čak i kad se izabere "Sve godine"
+                    StudentiView.Refresh();
+                }
+            }
+        }
+
+        // Svojstvo za pretragu (radi zajedno sa filterom po godini)
+        private string tekstPretrage = string.Empty;
+        public string TekstPretrage
+        {
+            get { return tekstPretrage; }
+            set
+            {
+                if (tekstPretrage != value)
+                {
+                    tekstPretrage = value;
+                    OnPropertyChanged(nameof(TekstPretrage));
+                    StudentiView.Refresh();
+                }
+            }
+        }
+
         private Student noviStudent = new();
+
+        private string godinaUnos = string.Empty;
+
+        public string GodinaUnos
+        {
+            get => godinaUnos;
+            set
+            {
+                godinaUnos = value;
+                OnPropertyChanged(nameof(GodinaUnos));
+            }
+        }
         public Student NoviStudent
         {
             get { return noviStudent; }
@@ -32,6 +86,7 @@ namespace StudentskiViewSistem.ViewModels
                 OnPropertyChanged(nameof(NoviStudent));
             }
         }
+
         private Student selektovaniStudent;
         private Student studentZaIzmenu;
 
@@ -73,7 +128,9 @@ namespace StudentskiViewSistem.ViewModels
 
             Studenti.Add(NoviStudent);
             NoviStudent = new Student();
+            GodinaUnos = string.Empty;
         }
+
 
         private void ObrisiStudenta()
         {
@@ -105,7 +162,28 @@ namespace StudentskiViewSistem.ViewModels
 
             studentZaIzmenu = null;
             NoviStudent = new Student();
+            StudentiView.Refresh();
             CommandManager.InvalidateRequerySuggested();
+        }
+
+        // Glavna metoda koja kombinuje PRETRAGU i FILTER PO GODINI (oba uslova moraju biti ispunjena)
+        private bool FiltrirajStudente(object obj)
+        {
+            if (obj is not Student student)
+                return false;
+
+            // 1. Uslov za godinu: "Sve godine" pušta sve, inače mora da se poklopi godina
+            bool poklapanjeGodine = string.IsNullOrEmpty(IzabranaGodina)
+                                    || IzabranaGodina == "Sve godine"
+                                    || student.Godina.ToString() == IzabranaGodina;
+
+            // 2. Uslov za pretragu: prazno pušta sve, inače traži tekst u Ime, Prezime ili Indeks
+            bool poklapanjeTeksta = string.IsNullOrWhiteSpace(TekstPretrage)
+                                    || (!string.IsNullOrEmpty(student.Ime) && student.Ime.Contains(TekstPretrage, StringComparison.OrdinalIgnoreCase))
+                                    || (!string.IsNullOrEmpty(student.Prezime) && student.Prezime.Contains(TekstPretrage, StringComparison.OrdinalIgnoreCase))
+                                    || (!string.IsNullOrEmpty(student.Indeks) && student.Indeks.Contains(TekstPretrage, StringComparison.OrdinalIgnoreCase));
+
+            return poklapanjeGodine && poklapanjeTeksta;
         }
 
         public ICommand DodajStudentaCommand { get; }
@@ -115,10 +193,13 @@ namespace StudentskiViewSistem.ViewModels
 
         public StudentskiViewModel()
         {
+            StudentiView = CollectionViewSource.GetDefaultView(Studenti);
+            StudentiView.Filter = FiltrirajStudente;
+
             DodajStudentaCommand = new RelayComand(DodajStudenta);
             ObrisiStudentaCommand = new RelayComand(ObrisiStudenta, () => SelektovaniStudent != null);
             IzmeniStudentaCommand = new RelayComand(IzmeniStudenta, () => SelektovaniStudent != null);
-            SacuvajIzmeneCommand = new RelayComand(SacuvajIzmene, () => studentZaIzmenu != null);   
+            SacuvajIzmeneCommand = new RelayComand(SacuvajIzmene, () => studentZaIzmenu != null);
         }
     }
 }
