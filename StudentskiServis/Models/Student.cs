@@ -48,6 +48,16 @@ namespace StudentskiSistem.Models
                 OnPropertyChanged(nameof(Indeks));
             }
         }
+        public Student Kopiraj()
+        {
+            return new Student
+            {
+                Ime = this.Ime,
+                Prezime = this.Prezime,
+                Godina = this.Godina,
+                Indeks = this.Indeks
+            };
+        }
 
         public event PropertyChangedEventHandler PropertyChanged;
 

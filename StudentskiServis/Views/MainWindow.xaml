@@ -9,16 +9,16 @@
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <!-- Red 0: Dodavanje studenta -->
+            <!-- Red 0: Dodavanje / izmena studenta -->
             <RowDefinition Height="Auto"/>
             <!-- Red 1: Pretraga i filter po godini -->
             <RowDefinition Height="*"/>
             <!-- Red 2: Tabela studenata -->
             <RowDefinition Height="Auto"/>
-            <!-- Red 3: Brisanje -->
+            <!-- Red 3: Dugmad za izmenu i brisanje -->
         </Grid.RowDefinitions>
 
-        <!-- Red 0: Unos novog studenta -->
+        <!-- Red 0: Unos i čuvanje izmene studenta -->
         <StackPanel Margin="0,0,0,10" Grid.Row="0" Orientation="Horizontal">
             <StackPanel Margin="0,0,10,0">
                 <TextBlock Text="Ime"/>
@@ -36,7 +36,8 @@
                 <TextBlock Text="Indeks"/>
                 <TextBox Width="100" Text="{Binding NoviStudent.Indeks, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
-            <Button Content="Dodaj" VerticalAlignment="Bottom" Padding="12,2" Command="{Binding DodajStudentaCommand}"/>
+            <Button Content="Dodaj" VerticalAlignment="Bottom" Padding="12,2" Margin="0,0,10,0" Command="{Binding DodajStudentaCommand}"/>
+            <Button Content="Sačuvaj izmene" VerticalAlignment="Bottom" Padding="12,2" Command="{Binding SacuvajIzmeneCommand}"/>
         </StackPanel>
 
         <!-- Red 1: Pretraga + Filter po godini -->
@@ -64,7 +65,10 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <!-- Red 3: Brisanje -->
-        <Button Grid.Row="3" Content="Obrisi selektovanog" Command="{Binding ObrisiStudentaCommand}"/>
+        <!-- Red 3: Izmena i brisanje selektovanog studenta -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal">
+            <Button Content="Izmeni" Padding="12,2" Margin="0,0,10,0" Command="{Binding IzmeniStudentaCommand}"/>
+            <Button Content="Obrisi selektovanog" Padding="12,2" Command="{Binding ObrisiStudentaCommand}"/>
+        </StackPanel>
     </Grid>
 </Window>
