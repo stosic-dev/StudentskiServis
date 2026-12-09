@@ -6,6 +6,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text;
 using System.Windows.Input;
+using System.Linq;
+using System.Windows;
 
 namespace StudentskiViewSistem.ViewModels
 {
@@ -44,10 +46,32 @@ namespace StudentskiViewSistem.ViewModels
             }
         }
 
+        private bool IndeksVecPostoji(string indeks, Student studentKojiSeMenja = null)
+        {
+            return Studenti.Any(s =>
+                s != studentKojiSeMenja &&
+                string.Equals(
+                    s.Indeks?.Trim(),
+                    indeks?.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                ));
+        }
+
         private void DodajStudenta()
         {
-            Studenti.Add(noviStudent);
-            studentZaIzmenu = null;
+            if (IndeksVecPostoji(NoviStudent.Indeks))
+            {
+                MessageBox.Show(
+                    $"Student sa indeksom {NoviStudent.Indeks} već postoji.",
+                    "Duplikat indeksa",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+
+                return;
+            }
+
+            Studenti.Add(NoviStudent);
             NoviStudent = new Student();
         }
 
