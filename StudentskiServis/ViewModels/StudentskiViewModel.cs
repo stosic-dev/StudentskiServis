@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Text;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Linq;
 using System.Windows;
 
 namespace StudentskiViewSistem.ViewModels
@@ -100,37 +101,32 @@ namespace StudentskiViewSistem.ViewModels
             }
         }
 
+        private bool IndeksVecPostoji(string indeks, Student studentKojiSeMenja = null)
+        {
+            return Studenti.Any(s =>
+                s != studentKojiSeMenja &&
+                string.Equals(
+                    s.Indeks?.Trim(),
+                    indeks?.Trim(),
+                    StringComparison.OrdinalIgnoreCase
+                ));
+        }
 
         private void DodajStudenta()
         {
-            if (string.IsNullOrWhiteSpace(NoviStudent.Ime))
+            if (IndeksVecPostoji(NoviStudent.Indeks))
             {
-                MessageBox.Show("Ime ne sme biti prazno niti sadržati samo razmake.");
+                MessageBox.Show(
+                    $"Student sa indeksom {NoviStudent.Indeks} već postoji.",
+                    "Duplikat indeksa",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+
                 return;
             }
-
-            if (string.IsNullOrWhiteSpace(NoviStudent.Prezime))
-            {
-                MessageBox.Show("Prezime ne sme biti prazno niti sadržati samo razmake.");
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(NoviStudent.Indeks))
-            {
-                MessageBox.Show("Indeks ne sme biti prazan niti sadržati samo razmake.");
-                return;
-            }
-
-            if (!int.TryParse(GodinaUnos, out int godina) || godina < 1 || godina > 4)
-            {
-                MessageBox.Show("Godina mora biti ceo broj od 1 do 4.");
-                return;
-            }
-
-            NoviStudent.Godina = godina;
 
             Studenti.Add(NoviStudent);
-
             NoviStudent = new Student();
             GodinaUnos = string.Empty;
         }
